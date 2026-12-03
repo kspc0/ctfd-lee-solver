@@ -8,7 +8,7 @@ class Main:
 
     def run(self):
         c = self.params.mean_sound_speed
-        print(f"Sound speed: {c:.f} m/s")
+        print(f"Sound speed: {c:.1f} m/s")
 
 
 # main guard

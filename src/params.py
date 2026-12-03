@@ -4,7 +4,7 @@ import numpy as np
 @dataclass
 class Params:
     mean_pressure: float = 101325 # [kg/m^3]
-    mean_density: 1.225 # [Pa]
+    mean_density: float = 1.225 # [Pa]
     length: float = 1.0 # [m] 
     isentropic_coefficient: float = 1.4 # [-]
 
