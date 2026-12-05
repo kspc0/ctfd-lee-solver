@@ -1,13 +1,23 @@
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 import numpy as np
 
 @dataclass
 class Params:
-    mean_pressure: float = 101325 # [kg/m^3]
-    mean_density: float = 1.225 # [Pa]
-    length: float = 1.0 # [m] 
-    isentropic_coefficient: float = 1.4 # [-]
+    # physical parameters
+    mean_pressure: float = 101325   # [Pa]
+    mean_density: float = 1.225     # [kg/m^3]
+    length: float = 1.0             # [m]
+    gamma: float = 1.4              # [-]
+    bc_west: str = "D"              # closed end dirichlet u'=0
+    bc_east: str = "0"              # opened end dirichlet p'=0
+    p_amplitude: float = 1.0        # initial pressure amplitude [Pa] -> why do we need this?
 
-    @property # updates variable automatically if changed parameters
+    # simulation parameters
+    mesh_resolution: int = 51       # number of grid nodes; cells = mesh_resolution -1
+    dt: float = 2e-5                # time step [s]
+    t_end: float = 0.2              # end time [s]
+
+    # properties to update variable automatically if changed parameters
+    @property
     def mean_sound_speed(self) -> float:
-        return np.sqrt(self.isentropic_coefficient * self.mean_pressure / self.mean_density)
+        return np.sqrt(self.gamma * self.mean_pressure / self.mean_density)

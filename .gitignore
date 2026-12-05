@@ -9,6 +9,7 @@ wheels/
 # Folders
 log/
 dat/
+doc/
 
 # Virtual environments
 .venv
