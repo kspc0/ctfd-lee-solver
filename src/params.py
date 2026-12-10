@@ -10,7 +10,7 @@ class Params:
     gamma: float = 1.4              # [-]
     bc_west: str = "closed"         # closed end dirichlet u'=0
     bc_east: str = "open"           # opened end dirichlet p'=0
-    p_amplitude: float = 1.0        # initial pressure amplitude [Pa] -> why do we need this?
+    p_amplitude: float = 1.0        # initial pressure amplitude [Pa] -> why do we need this? at p(x=0)?
 
     # simulation parameters
     mesh_resolution: int = 51       # number of grid nodes; cells = mesh_resolution -1
