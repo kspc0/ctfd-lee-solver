@@ -66,8 +66,8 @@ class LEESolver:
     def set_boundary_conditions(self, side, bc_type):
         """Overwrite the two rows (u', p') of the boundary nodes.
         side:    'W' (node 0) or 'E' (node n-1)
-        bc_type: 'D' -> closed end u' = 0
-                 'O' -> opened end p' = 0
+        bc_type: closed end u' = 0
+                 opened end p' = 0
         """
         # WEST
         if side == "W":
@@ -80,9 +80,9 @@ class LEESolver:
             nodes = [self.par.mesh_resolution - 1, self.par.mesh_resolution - 2, self.par.mesh_resolution - 3]
             w = np.array([3.0, -4.0, 1.0]) / (2 * self.step_size)
         # set the prescribed variable
-        if bc_type == "D":
+        if bc_type == "closed":
             k_bc = 0
-        else:
+        elif bc_type == "open":
             k_bc = 1
 
         for k in range(2):
@@ -122,7 +122,7 @@ class LEESolver:
         nt = int(round(self.par.t_end / self.par.dt)) # number of time steps
         # set initial condition
         q = self.initial_condition()
-        # create data array for storing transient solution
+        # create data array for storing transient solution vector q
         history = np.empty((nt + 1, q.size))
         history[0] = q
         # march in preudo-time:
@@ -130,7 +130,7 @@ class LEESolver:
             # solve (I + dt*D) q^{n+1} = q^n
             q = self._solve(q)
             history[step + 1] = q
-        # convert to physical time scale
+        # convert back to physical time scale
         t = np.arange(nt + 1) * self.par.dt
         return t, history[:, 0::2], history[:, 1::2]
 

@@ -8,8 +8,8 @@ class Params:
     mean_density: float = 1.225     # [kg/m^3]
     length: float = 1.0             # [m]
     gamma: float = 1.4              # [-]
-    bc_west: str = "D"              # closed end dirichlet u'=0
-    bc_east: str = "0"              # opened end dirichlet p'=0
+    bc_west: str = "closed"         # closed end dirichlet u'=0
+    bc_east: str = "open"           # opened end dirichlet p'=0
     p_amplitude: float = 1.0        # initial pressure amplitude [Pa] -> why do we need this?
 
     # simulation parameters
