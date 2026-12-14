@@ -7,15 +7,16 @@ import uti.read_write_data as rw
 import uti.plot_figure as pf
 from uti.logger import setup_logger
 
-# specify directories for reading and writing data
-data_input_directory = "../dat/inp/"
-data_output_directory = "../dat/out/"
-
-
 # main guard
 if __name__ == "__main__":
     # initialize run parameters from params class
     params = Params()
+
+    # specify directories for reading and writing data
+    data_input_directory = "../dat/inp/"
+    data_output_directory = "../dat/out/"
+    # create unique parameter hash
+    param_hash = rw.params_hash(params)
 
     # create logger object
     setup_logger(logging.INFO) # or DEBUG
@@ -50,11 +51,11 @@ if __name__ == "__main__":
     #rw.save_data(data_output_directory + "output_file.csv", y, mode="a")
 
     # plot pressure field
-    pf.graph1D(t, p0, "p'(x=0,t)", rw.unique_path(data_output_directory + "/fig/p_x0.png"))
-    pf.graph1D(FDSolver.x, p[-1], "p'(x,t_end)", rw.unique_path(data_output_directory + "/fig/p_t"))
-    pf.graph1D(FDSolver.x, p[0, :], "p'(x,0)", rw.unique_path(data_output_directory + "/fig/p_t0"))
+    pf.graph1D(t, p0, "p'(x=0,t)", data_output_directory + f"/fig/p_x0_{param_hash}.png")
+    pf.graph1D(FDSolver.x, p[-1], "p'(x,t=0.2)", data_output_directory + f"/fig/p_te_{param_hash}.png")
+    pf.graph1D(FDSolver.x, p[0, :], "p'(x,t=0)", data_output_directory + f"/fig/p_t0_{param_hash}.png")
 
     # animate pressure and velocity fields
     u_ana, p_ana = analytical(params, FDSolver.x, t)
-    pf.animate(FDSolver.x, t, p, "p' [Pa]", rw.unique_path(data_output_directory + "gif/p.gif"), ref=p_ana)
-    pf.animate(FDSolver.x, t, u, "u' [m/s]", rw.unique_path(data_output_directory + "gif/u.gif"), ref=u_ana)
+    pf.animate(FDSolver.x, t, p, "p' [Pa]", data_output_directory + f"gif/p_{param_hash}.gif", ref=p_ana)
+    pf.animate(FDSolver.x, t, u, "u' [m/s]", data_output_directory + f"gif/u_{param_hash}.gif", ref=u_ana)
