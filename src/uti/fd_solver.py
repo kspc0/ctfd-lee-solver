@@ -12,16 +12,13 @@ class LEESolver:
     rewrite system in terms of vector of unknowns q = [u', p'] as
         dq/dt + J dq/dx = 0
     where J is the constant jacobian matrix
-    spatial discretization gives dq/dt + D q = 0 where D=J d/dx
     """
 
-    def __init__(self, params, backend="dense"):
+    def __init__(self, params):
         self.par = params
 
         self.step_size = self.par.length / (self.par.mesh_resolution - 1)  # uniform grid spacing dx
         self.x = np.linspace(0, self.par.length, self.par.mesh_resolution) # node coordinates
-
-        self.backend = backend
 
         # Jacobian matrix J (2x2)
         #   rows k = equations (momentum, pressure)
@@ -39,9 +36,9 @@ class LEESolver:
         """Allocate the spatial operator D (2n x 2n)."""
         node_count = 2 * self.par.mesh_resolution
         # allocate space for empty matrix D, either dense or sparse
-        if self.backend == "dense":
+        if self.par.backend == "dense":
             return np.zeros((node_count, node_count), dtype=float)
-        elif self.backend == "sparse":
+        elif self.par.backend == "sparse":
             # only store non-zero entries (saves memory)
             return dok_matrix((node_count, node_count), dtype=float)
 
@@ -99,11 +96,11 @@ class LEESolver:
         N = 2 * self.par.mesh_resolution
         dt = self.par.dt
         # factorize dense sytem directly
-        if self.backend == "dense":
+        if self.par.backend == "dense":
             A = np.eye(N) + dt * self.D
             lu = lu_factor(A)
             self._solve = lambda rhs: lu_solve(lu, rhs)
-        elif self.backend == "sparse":
+        elif self.par.backend == "sparse":
         # convert sparse assembly storage to CSC before solving
             A = identity(N, format="csc") + dt * self.D.tocsc()
             self._solve = splu(A).solve

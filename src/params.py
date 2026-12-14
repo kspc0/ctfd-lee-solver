@@ -16,6 +16,7 @@ class Params:
     mesh_resolution: int = 51             # number of grid nodes; cells = mesh_resolution -1
     dt: float = 2e-5                      # time step [s]
     t_end: float = 0.1                    # end time [s]
+    backend: str = "sparse"               # "dense" or "sparse" matrix allocations
 
     # properties to update variable automatically if changed parameters
     @property

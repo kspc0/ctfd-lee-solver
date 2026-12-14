@@ -6,9 +6,14 @@ from uti.fd_solver import LEESolver
 import uti.read_write_data as rw
 import uti.plot_figure as pf
 from uti.logger import setup_logger
+from uti.eig_solver import compute_eigensolution
 
 # main guard
 if __name__ == "__main__":
+    # create logger object
+    setup_logger(logging.INFO) # or DEBUG
+    log = logging.getLogger(__name__)
+   
     # initialize run parameters from params class
     params = Params()
 
@@ -17,23 +22,38 @@ if __name__ == "__main__":
     data_output_directory = "../dat/out/"
     # create unique parameter hash
     param_hash = rw.params_hash(params)
+    log.info("Saving results under hash: %s", param_hash)
 
-    # create logger object
-    setup_logger(logging.INFO) # or DEBUG
-    log = logging.getLogger(__name__)
+    # discretize in space
+    # spatial discretization gives dq/dt + D q = 0 where D=J d/dx
+    LEE = LEESolver(params)
 
-    # run solver
-    FDSolver = LEESolver(params, backend="sparse")
-    t, u, p = FDSolver.solve(params.initial_condition_shape)
+    ### EIGENVALUE SOLVER ###
+    # solve eigenvalue problem in time
+    # ansatz: q(t) = hat_q * exp(lambda t)
+    lam, hat_q = compute_eigensolution(params, LEE.D)
+    f_eig = lam.imag / (2 * np.pi)
+    growth_rate = lam.real
+    pos = f_eig > 1e-6                             # imaginary parts come in pairs
+    log.info("eigenvalue frequency = %s Hz", np.round(f_eig[pos][:1], 2))
+    log.debug("Max growth rate: %.3e 1/s", growth_rate.max())
 
-    # postprocessing
-    # find dominant frequency in numerical solution of p'(x=0, t) using fourier
+    ### NUMERICAL SOLVER IN TIME ###
+    # solve numerically in time
+    t, u, p = LEE.solve(params.initial_condition_shape)
+    # find dominant frequency in numerical solution of p'(x=0, t) using fourier analysis
     p0 = p[:, 0]
     nfft = 2 ** int(np.ceil(np.log2(len(t) * 16)))
     freqs = np.fft.rfftfreq(nfft, params.dt)
     f_num = freqs[np.argmax(np.abs(np.fft.rfft(p0 * np.hanning(len(p0)), nfft)))]
+    log.info("numerical frequency = %.2f Hz", f_num)
+    # plot pressure field
+    pf.graph1D(t, p0, "p'(x=0,t)", data_output_directory + f"/fig/p_x0_{param_hash}.png")
+    pf.graph1D(LEE.x, p[-1], "p'(x,t=0.2)", data_output_directory + f"/fig/p_te_{param_hash}.png")
+    pf.graph1D(LEE.x, p[0, :], "p'(x,t=0)", data_output_directory + f"/fig/p_t0_{param_hash}.png")
 
-    # analytical frequency solution: c/(4L)
+    ### ANALYTICAL SOLVER ###
+    # analytical frequency solution of first mode: c/(4L)
     f_ana = params.mean_sound_speed / (4 * params.length)
     # time dynamic analytic solution:
     def analytical(params, x, t):
@@ -43,20 +63,9 @@ if __name__ == "__main__":
         p = np.cos(np.pi * X / (2 * L)) * np.cos(w * T)
         u = 1.0/ (params.mean_density * c) * np.sin(np.pi * X / (2 * L)) * np.sin(w * T)
         return u, p
-
-    log.info("numerical frequency = %.2f Hz", f_num)
     log.info("analytical frequency = %.2f Hz", f_ana)
 
-    # save collected data to csv file
-    #rw.save_data(data_output_directory + "output_file.csv", y, mode="a")
-
-    # plot pressure field
-    log.info("Saving results under hash: %s", param_hash)
-    pf.graph1D(t, p0, "p'(x=0,t)", data_output_directory + f"/fig/p_x0_{param_hash}.png")
-    pf.graph1D(FDSolver.x, p[-1], "p'(x,t=0.2)", data_output_directory + f"/fig/p_te_{param_hash}.png")
-    pf.graph1D(FDSolver.x, p[0, :], "p'(x,t=0)", data_output_directory + f"/fig/p_t0_{param_hash}.png")
-
-    # animate pressure and velocity fields
-    u_ana, p_ana = analytical(params, FDSolver.x, t)
-    pf.animate(FDSolver.x, t, p, "p' [Pa]", data_output_directory + f"gif/p_{param_hash}.gif", ref=p_ana)
+    # animate pressure and velocity fields comparing analytical and numerical solution
+    u_ana, p_ana = analytical(params, LEE.x, t)
+    pf.animate(LEE.x, t, p, "p' [Pa]", data_output_directory + f"gif/p_{param_hash}.gif", ref=p_ana)
     #pf.animate(FDSolver.x, t, u, "u' [m/s]", data_output_directory + f"gif/u_{param_hash}.gif", ref=u_ana)
