@@ -4,18 +4,18 @@ import numpy as np
 @dataclass
 class Params:
     # physical parameters
-    mean_pressure: float = 101325   # [Pa]
-    mean_density: float = 1.225     # [kg/m^3]
-    length: float = 1.0             # [m]
-    gamma: float = 1.4              # [-]
-    bc_west: str = "closed"         # closed end dirichlet u'=0
-    bc_east: str = "open"           # opened end dirichlet p'=0
-    p_amplitude: float = 1.0        # initial pressure amplitude [Pa] -> why do we need this? at p(x=0)?
+    mean_pressure: float = 101325         # [Pa]
+    mean_density: float = 1.225           # [kg/m^3]
+    length: float = 1.0                   # [m]
+    gamma: float = 1.4                    # [-]
+    bc_west: str = "closed"               # closed end dirichlet u'=0
+    bc_east: str = "open"                 # opened end dirichlet p'=0
+    initial_condition_shape: str = "mode" # shape of initial condition of pressure
 
     # simulation parameters
-    mesh_resolution: int = 51       # number of grid nodes; cells = mesh_resolution -1
-    dt: float = 2e-5                # time step [s]
-    t_end: float = 0.2              # end time [s]
+    mesh_resolution: int = 51             # number of grid nodes; cells = mesh_resolution -1
+    dt: float = 2e-5                      # time step [s]
+    t_end: float = 0.1                    # end time [s]
 
     # properties to update variable automatically if changed parameters
     @property

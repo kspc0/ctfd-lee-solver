@@ -24,7 +24,7 @@ if __name__ == "__main__":
 
     # run solver
     FDSolver = LEESolver(params, backend="sparse")
-    t, u, p = FDSolver.solve()
+    t, u, p = FDSolver.solve(params.initial_condition_shape)
 
     # postprocessing
     # find dominant frequency in numerical solution of p'(x=0, t) using fourier
@@ -37,11 +37,11 @@ if __name__ == "__main__":
     f_ana = params.mean_sound_speed / (4 * params.length)
     # time dynamic analytic solution:
     def analytical(params, x, t):
-        L, c, A = params.length, params.mean_sound_speed, params.p_amplitude
+        L, c = params.length, params.mean_sound_speed
         w = np.pi * c / (2 * L)
         X, T = np.meshgrid(x, t) # shape (nt, nx)
-        p = A * np.cos(np.pi * X / (2 * L)) * np.cos(w * T)
-        u = A / (params.mean_density * c) * np.sin(np.pi * X / (2 * L)) * np.sin(w * T)
+        p = np.cos(np.pi * X / (2 * L)) * np.cos(w * T)
+        u = 1.0/ (params.mean_density * c) * np.sin(np.pi * X / (2 * L)) * np.sin(w * T)
         return u, p
 
     log.info("numerical frequency = %.2f Hz", f_num)
@@ -51,6 +51,7 @@ if __name__ == "__main__":
     #rw.save_data(data_output_directory + "output_file.csv", y, mode="a")
 
     # plot pressure field
+    log.info("Saving results under hash: %s", param_hash)
     pf.graph1D(t, p0, "p'(x=0,t)", data_output_directory + f"/fig/p_x0_{param_hash}.png")
     pf.graph1D(FDSolver.x, p[-1], "p'(x,t=0.2)", data_output_directory + f"/fig/p_te_{param_hash}.png")
     pf.graph1D(FDSolver.x, p[0, :], "p'(x,t=0)", data_output_directory + f"/fig/p_t0_{param_hash}.png")
@@ -58,4 +59,4 @@ if __name__ == "__main__":
     # animate pressure and velocity fields
     u_ana, p_ana = analytical(params, FDSolver.x, t)
     pf.animate(FDSolver.x, t, p, "p' [Pa]", data_output_directory + f"gif/p_{param_hash}.gif", ref=p_ana)
-    pf.animate(FDSolver.x, t, u, "u' [m/s]", data_output_directory + f"gif/u_{param_hash}.gif", ref=u_ana)
+    #pf.animate(FDSolver.x, t, u, "u' [m/s]", data_output_directory + f"gif/u_{param_hash}.gif", ref=u_ana)

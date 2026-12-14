@@ -108,20 +108,20 @@ class LEESolver:
             A = identity(N, format="csc") + dt * self.D.tocsc()
             self._solve = splu(A).solve
 
-    def initial_condition(self, kind="mode"):
+    def initial_condition(self, initial_condition_shape="mode"):
         q = np.zeros(2 * self.par.mesh_resolution)
-        L, A = self.par.length, self.par.p_amplitude
-        if kind == "mode":
-            q[1::2] = A * np.cos(np.pi * self.x / (2 * L))
-        elif kind == "slope":
-            q[1::2] = A * (1 - self.x / L)
+        L = self.par.length
+        if initial_condition_shape == "mode":
+            q[1::2] = np.cos(np.pi * self.x / (2 * L))
+        elif initial_condition_shape == "slope":
+            q[1::2] = 1 - self.x / L
         return q
 
-    def solve(self):
+    def solve(self, initial_condition_shape):
         """Solve in time. Return t, u'(t,x), p'(t,x)."""
         nt = int(round(self.par.t_end / self.par.dt)) # number of time steps
         # set initial condition
-        q = self.initial_condition()
+        q = self.initial_condition(initial_condition_shape)
         # create data array for storing transient solution vector q
         history = np.empty((nt + 1, q.size))
         history[0] = q
