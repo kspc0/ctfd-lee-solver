@@ -32,10 +32,10 @@ if __name__ == "__main__":
     # solve eigenvalue problem in time
     # ansatz: q(t) = hat_q * exp(lambda t)
     lam, hat_q = compute_eigensolution(params, LEE.D)
-    f_eig = lam.imag / (2 * np.pi)
+    frequency_eig = lam.imag / (2 * np.pi) # convert [rad] to [Hz]
     growth_rate = lam.real
-    pos = f_eig > 1e-6                             # imaginary parts come in pairs
-    log.info("eigenvalue frequency = %s Hz", np.round(f_eig[pos][:1], 2))
+    # take only one of each imaginary eigenvalue pairs
+    log.info("eigenvalue frequency = %s Hz", np.round(frequency_eig[frequency_eig > 1e-6][:1], 2))
     log.debug("Max growth rate: %.3e 1/s", growth_rate.max())
 
     ### NUMERICAL SOLVER IN TIME ###
@@ -45,8 +45,8 @@ if __name__ == "__main__":
     p0 = p[:, 0]
     nfft = 2 ** int(np.ceil(np.log2(len(t) * 16)))
     freqs = np.fft.rfftfreq(nfft, params.dt)
-    f_num = freqs[np.argmax(np.abs(np.fft.rfft(p0 * np.hanning(len(p0)), nfft)))]
-    log.info("numerical frequency = %.2f Hz", f_num)
+    frequency_num = freqs[np.argmax(np.abs(np.fft.rfft(p0 * np.hanning(len(p0)), nfft)))]
+    log.info("numerical frequency = %.2f Hz", frequency_num)
     # plot pressure field
     pf.graph1D(t, p0, "p'(x=0,t)", data_output_directory + f"/fig/p_x0_{param_hash}.png")
     pf.graph1D(LEE.x, p[-1], "p'(x,t=0.2)", data_output_directory + f"/fig/p_te_{param_hash}.png")
@@ -54,7 +54,7 @@ if __name__ == "__main__":
 
     ### ANALYTICAL SOLVER ###
     # analytical frequency solution of first mode: c/(4L)
-    f_ana = params.mean_sound_speed / (4 * params.length)
+    frequency_ana = params.mean_sound_speed / (4 * params.length)
     # time dynamic analytic solution:
     def analytical(params, x, t):
         L, c = params.length, params.mean_sound_speed
@@ -63,7 +63,7 @@ if __name__ == "__main__":
         p = np.cos(np.pi * X / (2 * L)) * np.cos(w * T)
         u = 1.0/ (params.mean_density * c) * np.sin(np.pi * X / (2 * L)) * np.sin(w * T)
         return u, p
-    log.info("analytical frequency = %.2f Hz", f_ana)
+    log.info("analytical frequency = %.2f Hz", frequency_ana)
 
     # animate pressure and velocity fields comparing analytical and numerical solution
     u_ana, p_ana = analytical(params, LEE.x, t)
