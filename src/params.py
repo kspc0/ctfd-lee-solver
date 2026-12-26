@@ -13,7 +13,7 @@ class Params:
     initial_condition_shape: str = "mode" # shape of initial condition of pressure
 
     # simulation parameters
-    mesh_resolution: int = 51             # number of grid nodes; cells = mesh_resolution -1
+    mesh_resolution: int = 50             # number of cells (pressure points)
     dt: float = 2e-5                      # time step [s]
     t_end: float = 0.1                    # end time [s]
     backend: str = "sparse"               # "dense" or "sparse" matrix allocations
