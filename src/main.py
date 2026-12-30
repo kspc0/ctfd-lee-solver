@@ -89,7 +89,7 @@ from uti.fd_solver import LEESolver
 import uti.read_write_data as rw
 import uti.plot_figure as pf
 from uti.logger import setup_logger
-# from uti.eig_solver import compute_eigensolution
+from uti.eig_solver import compute_eigensolution
 
 # main guard
 if __name__ == "__main__":
@@ -114,16 +114,14 @@ if __name__ == "__main__":
     LEE = LEESolver(params)
     log.info("cells = %d, CFL = %.3f", LEE.N, LEE.cfl)
 
-    # EVP left out for now (written for the old matrix LEE.D)
-    # ### EIGENVALUE SOLVER ###
-    # # solve eigenvalue problem in time
-    # # ansatz: q(t) = hat_q * exp(lambda t)
-    # lam, hat_q = compute_eigensolution(params, LEE.D)
-    # frequency_eig = lam.imag / (2 * np.pi) # convert [rad] to [Hz]
-    # growth_rate = lam.real
-    # # take only one of each imaginary eigenvalue pairs
-    # log.info("eigenvalue frequency = %s Hz", np.round(frequency_eig[frequency_eig > 1e-6][:1], 2))
-    # log.debug("Max growth rate: %.3e 1/s", growth_rate.max())
+    ### EIGENVALUE SOLVER ###
+    lam, p_hat, u_hat = compute_eigensolution(LEE)
+    f_eig = lam.imag / (2 * np.pi)
+    f_exact = (2 * np.arange(3) + 1) * params.mean_sound_speed / (4 * params.length)
+    log.info("EVP frequencies   = %s Hz", np.round(f_eig[:3], 3))
+    log.info("exact frequencies = %s Hz", np.round(f_exact, 3))
+    log.info("relative error    = %s", np.abs(f_eig[:3] - f_exact) / f_exact)
+    log.info("max |Re(lambda)|  = %.2e 1/s", np.abs(lam.real).max())     
 
     ### NUMERICAL SOLVER IN TIME ###
     # leapfrog: p at t, u at t_u = t + dt/2
