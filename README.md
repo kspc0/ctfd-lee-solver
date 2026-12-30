@@ -1,4 +1,3 @@
-```markdown
 # Linear Euler Equations (LEE) Solver
 
 ## Prerequisites
@@ -13,9 +12,9 @@ Before using the solver, make sure you have the following installed:
 
 1. **Clone the repository into a project folder:**
 
-   *macOS / Linux (Bash):*
-   ```bash
-   git clone <github-url> <project-folder>
+*macOS / Linux (Bash):*
+```bash
+   git clone <https://github.com/kspc0/ctfd-lee-solver.git> <project-folder>
    cd <project-folder>
 
 ```
@@ -78,6 +77,4 @@ python main.py
 
 Output files (GIF and images) are saved in `./dat/out/`.
 
-```
 
-```
