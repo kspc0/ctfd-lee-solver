@@ -8,8 +8,12 @@ wheels/
 
 # Folders
 log/
-dat/
+# dat/
 doc/
+dat/inp/*
+dat/out/*
+!dat/inp/.gitkeep
+!dat/out/.gitkeep
 
 # Virtual environments
 .venv
