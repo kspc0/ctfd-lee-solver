@@ -12,14 +12,14 @@ Before using the solver, make sure you have the following installed:
 
 1. **Clone the repository into a project folder:**
 
-*macOS / Linux (Bash):*
+*Linux:*
 ```bash
    git clone <https://github.com/kspc0/ctfd-lee-solver.git> <project-folder>
    cd <project-folder>
 
 ```
 
-*Windows (PowerShell):*
+*Windows:*
 
 ```powershell
 git clone <github-url> <project-folder>
@@ -36,7 +36,7 @@ uv sync
 
 *(Works the same in both Bash and PowerShell)*
 3. **Create the `log` folder and `logfile.log`:**
-*macOS / Linux (Bash):*
+*Linux:*
 ```bash
 mkdir -p log
 touch log/logfile.log
@@ -44,7 +44,7 @@ touch log/logfile.log
 ```
 
 
-*Windows (PowerShell):*
+*Windows:*
 ```powershell
 New-Item -ItemType Directory -Force -Path log
 New-Item -ItemType File -Force -Path log\logfile.log
@@ -57,7 +57,7 @@ New-Item -ItemType File -Force -Path log\logfile.log
 
 Run the main script from the `src` directory:
 
-*macOS / Linux (Bash):*
+*Linux:*
 
 ```bash
 cd ./src
@@ -65,7 +65,7 @@ python3 main.py
 
 ```
 
-*Windows (PowerShell):*
+*Windows:*
 
 ```powershell
 cd .\src
